@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ASCII Earth</title>
-<meta name="claude:search" content="A spinning ASCII-art globe of planet Earth drawn with text characters in the browser. Continents are shaded green and oceans blue, with day and night lighting. You can pause it, change the spin speed and tilt. Also known as a rotating ASCII globe.">
+<meta name="claude:search" content="A spinning ASCII-art globe of planet Earth drawn with text characters in the browser. Continents are shaded green and oceans blue, with day and night lighting. It spins at a fixed speed and tilt, and you can pause it by clicking. Also known as a rotating ASCII globe.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f1ea;--fg:#1c1c1c;--land:#1f7a3a;--sea:#2a5db0;--night:#9a9a9a;--muted:#666;
@@ -23,8 +23,6 @@ button{font:inherit;background:none;color:var(--fg);border:1px solid var(--muted
 <pre id="g" aria-label="Spinning ASCII globe of the Earth"></pre>
 <div class="bar">
   <button id="pp">Pause</button>
-  <label>Speed <input id="sp" type="range" min="-60" max="60" value="15"></label>
-  <label>Tilt <input id="tl" type="range" min="-60" max="60" value="23"></label>
 </div>
 <script>
 // Rough continent outlines as [lon,lat] polygons
@@ -59,10 +57,10 @@ var RX=40,RY=24,W=RX*2+1,H=RY*2+1;
 var LAND=".:=+*#%@",SEA=" .,:;~",LIGHT=[-0.55,0.35,0.75];
 var ll=Math.hypot(LIGHT[0],LIGHT[1],LIGHT[2]);LIGHT=LIGHT.map(function(v){return v/ll});
 var g=document.getElementById("g"),rot=0,paused=false,last=performance.now();
-var sp=document.getElementById("sp"),tl=document.getElementById("tl"),pp=document.getElementById("pp");
+var SPEED=13,TILT=23,pp=document.getElementById("pp");
 
 function frame(){
- var t=tl.value*Math.PI/180,ct=Math.cos(t),st=Math.sin(t),out="",cls="",buf="";
+ var t=TILT*Math.PI/180,ct=Math.cos(t),st=Math.sin(t),out="",cls="",buf="";
  function push(k,ch){if(k!==cls){if(buf)out+='<span class="'+cls+'">'+buf+'</span>';buf="";cls=k}buf+=ch}
  for(var j=0;j<H;j++){
   for(var i=0;i<W;i++){
@@ -85,7 +83,7 @@ function frame(){
  g.innerHTML=out;
 }
 function fit(){var fs=Math.min(innerWidth*0.96/(W*0.6),(innerHeight-90)/H);g.style.fontSize=Math.max(5,fs)+"px"}
-function loop(now){var dt=(now-last)/1000;last=now;if(!paused)rot=(rot+sp.value*dt+360)%360;frame();requestAnimationFrame(loop)}
+function loop(now){var dt=(now-last)/1000;last=now;if(!paused)rot=(rot+SPEED*dt+360)%360;frame();requestAnimationFrame(loop)}
 function toggle(){paused=!paused;pp.textContent=paused?"Play":"Pause"}
 pp.onclick=toggle;g.onclick=toggle;addEventListener("resize",fit);fit();requestAnimationFrame(loop);
 </script>
