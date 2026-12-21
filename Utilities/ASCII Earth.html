@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASCII Earth</title>
+<meta name="claude:search" content="A spinning ASCII-art globe of planet Earth drawn with text characters in the browser. Continents are shaded green and oceans blue, with day and night lighting. You can pause it, change the spin speed and tilt. Also known as a rotating ASCII globe.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--fg:#1c1c1c;--land:#1f7a3a;--sea:#2a5db0;--night:#9a9a9a;--muted:#666;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05070d;--fg:#dfe6f0;--land:#4ade80;--sea:#3b82f6;--night:#3a4150;--muted:#8a93a3}}
+:root[data-theme="dark"]{--bg:#05070d;--fg:#dfe6f0;--land:#4ade80;--sea:#3b82f6;--night:#3a4150;--muted:#8a93a3}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{margin:0;line-height:1;font-family:inherit;cursor:pointer;user-select:none;white-space:pre}
+.l{color:var(--land)}.s{color:var(--sea)}.n{color:var(--night)}
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--muted);padding:0 12px}
+label{display:flex;gap:6px;align-items:center}
+button{font:inherit;background:none;color:var(--fg);border:1px solid var(--muted);border-radius:6px;padding:3px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<pre id="g" aria-label="Spinning ASCII globe of the Earth"></pre>
+<div class="bar">
+  <button id="pp">Pause</button>
+  <label>Speed <input id="sp" type="range" min="-60" max="60" value="15"></label>
+  <label>Tilt <input id="tl" type="range" min="-60" max="60" value="23"></label>
+</div>
+<script>
+// Rough continent outlines as [lon,lat] polygons
+var P=[
+[[-168,66],[-162,70],[-156,71],[-141,70],[-128,70],[-115,68],[-95,72],[-85,70],[-82,66],[-94,60],[-93,57],[-80,52],[-79,57],[-77,62],[-70,60],[-62,58],[-56,52],[-60,47],[-66,45],[-70,42],[-74,40],[-76,35],[-81,31],[-80,26],[-82,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-95,19],[-91,19],[-90,21],[-87,21],[-88,16],[-84,15],[-83,10],[-80,9],[-77,8],[-79,8],[-83,8],[-86,12],[-92,14],[-96,16],[-105,20],[-110,24],[-115,30],[-117,33],[-121,35],[-124,40],[-124,47],[-127,51],[-133,56],[-140,60],[-148,60],[-153,58],[-160,56],[-165,61]],
+[[-77,8],[-72,12],[-62,10],[-52,5],[-50,0],[-44,-2],[-35,-5],[-35,-9],[-39,-14],[-41,-22],[-48,-26],[-53,-34],[-58,-35],[-57,-39],[-65,-41],[-66,-47],[-69,-52],[-68,-55],[-73,-52],[-75,-47],[-73,-37],[-71,-30],[-70,-18],[-76,-14],[-81,-5],[-80,0],[-78,3]],
+[[-17,21],[-13,28],[-9,32],[-6,36],[10,37],[11,33],[20,31],[25,32],[32,31],[34,28],[37,22],[43,12],[51,12],[48,5],[40,-3],[40,-10],[41,-16],[35,-24],[32,-29],[27,-34],[20,-35],[18,-32],[14,-23],[12,-14],[13,-6],[9,-1],[9,4],[4,6],[-4,5],[-8,4],[-13,8],[-17,14]],
+[[-9,37],[-9,43],[-2,43],[-4,48],[2,51],[8,54],[8,57],[11,58],[12,55],[19,54],[22,58],[24,60],[30,60],[22,65],[25,66],[18,63],[17,60],[12,56],[5,59],[5,62],[14,68],[25,71],[40,68],[44,67],[60,69],[70,73],[80,73],[100,77],[113,74],[130,71],[150,71],[170,70],[180,68],[180,65],[170,60],[163,58],[156,51],[155,58],[142,59],[137,54],[140,48],[132,43],[129,41],[126,37],[126,35],[122,40],[118,38],[122,31],[120,26],[110,21],[108,17],[109,12],[105,9],[100,13],[100,8],[103,1],[98,8],[98,16],[94,17],[90,22],[87,21],[80,15],[78,8],[73,17],[72,21],[67,24],[57,26],[56,27],[50,30],[48,30],[51,25],[56,26],[59,22],[53,17],[44,12],[39,20],[35,28],[34,31],[36,36],[30,36],[27,37],[26,40],[29,41],[23,40],[22,37],[19,41],[16,38],[12,42],[8,44],[3,43],[0,39],[-5,36]],
+[[114,-22],[122,-18],[130,-12],[137,-12],[136,-15],[141,-12],[146,-19],[153,-26],[150,-37],[141,-38],[135,-34],[131,-31],[115,-34]],
+[[-73,78],[-60,82],[-30,83],[-20,80],[-20,70],[-43,60],[-50,64],[-55,70]],
+[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+[[-5,50],[1,51],[0,53],[-3,58],[-6,57]],
+[[130,31],[135,34],[140,36],[142,40],[141,45],[144,43],[140,41],[136,36],[131,34]],
+[[95,5],[106,-6],[104,-6],[95,2]],
+[[109,1],[117,7],[119,1],[116,-4],[110,-3]],
+[[131,-1],[141,-3],[150,-10],[141,-9],[134,-4]],
+[[105,-7],[114,-8],[114,-7],[106,-6]],
+[[172,-34],[178,-38],[175,-41],[172,-41]],
+[[167,-46],[174,-41],[170,-46]],
+[[-24,65],[-14,65],[-16,64],[-22,64]],
+[[-85,22],[-74,20],[-78,22]]
+];
+function inPoly(x,y,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];
+ if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+var MW=360,MH=180,mask=new Uint8Array(MW*MH);
+for(var r=0;r<MH;r++){var lat=89.5-r;for(var c=0;c<MW;c++){var lon=c-179.5,land=lat<-68;
+ for(var k=0;!land&&k<P.length;k++)land=inPoly(lon,lat,P[k]);mask[r*MW+c]=land?1:0}}
+function isLand(lonDeg,latDeg){var c=Math.floor(((lonDeg+180)%360+360)%360),r=Math.floor(90-latDeg);
+ r=Math.max(0,Math.min(MH-1,r));return mask[r*MW+c%MW]}
+
+var RX=40,RY=24,W=RX*2+1,H=RY*2+1;
+var LAND=".:=+*#%@",SEA=" .,:;~",LIGHT=[-0.55,0.35,0.75];
+var ll=Math.hypot(LIGHT[0],LIGHT[1],LIGHT[2]);LIGHT=LIGHT.map(function(v){return v/ll});
+var g=document.getElementById("g"),rot=0,paused=false,last=performance.now();
+var sp=document.getElementById("sp"),tl=document.getElementById("tl"),pp=document.getElementById("pp");
+
+function frame(){
+ var t=tl.value*Math.PI/180,ct=Math.cos(t),st=Math.sin(t),out="",cls="",buf="";
+ function push(k,ch){if(k!==cls){if(buf)out+='<span class="'+cls+'">'+buf+'</span>';buf="";cls=k}buf+=ch}
+ for(var j=0;j<H;j++){
+  for(var i=0;i<W;i++){
+   var x=(i-RX)/RX,y=-(j-RY)/RY,d2=x*x+y*y;
+   if(d2>1){push("n"," ");continue}
+   var z=Math.sqrt(1-d2);
+   var d=x*LIGHT[0]+y*LIGHT[1]+z*LIGHT[2];
+   var y2=y*ct+z*st,z2=-y*st+z*ct;
+   var lat=Math.asin(Math.max(-1,Math.min(1,y2)))*180/Math.PI;
+   var lon=Math.atan2(x,z2)*180/Math.PI+rot;
+   var land=isLand(lon,lat);
+   var lit=Math.max(0,d),ch;
+   if(land){var idx=Math.min(LAND.length-1,Math.floor(lit*LAND.length*0.95)+(d>0?1:0));
+     if(d<=0)idx=0;ch=LAND[idx];push(d>0?"l":"n",ch)}
+   else{var idx2=Math.min(SEA.length-1,Math.floor(lit*SEA.length));ch=SEA[idx2];push(d>0?"s":"n",d>0?ch:" ")}
+  }
+  push("n","\n");
+ }
+ if(buf)out+='<span class="'+cls+'">'+buf+'</span>';
+ g.innerHTML=out;
+}
+function fit(){var fs=Math.min(innerWidth*0.96/(W*0.6),(innerHeight-90)/H);g.style.fontSize=Math.max(5,fs)+"px"}
+function loop(now){var dt=(now-last)/1000;last=now;if(!paused)rot=(rot+sp.value*dt+360)%360;frame();requestAnimationFrame(loop)}
+function toggle(){paused=!paused;pp.textContent=paused?"Play":"Pause"}
+pp.onclick=toggle;g.onclick=toggle;addEventListener("resize",fit);fit();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
