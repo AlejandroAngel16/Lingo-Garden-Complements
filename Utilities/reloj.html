@@ -6,125 +6,122 @@
 <title>Reloj en Ruta — Timer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-  /* Warm Rustic palette: 585123 · EEC170 · F2A65A · F58549 · 772F1A */
+  /* Estética tomada de "El puente del gato": bloques duros, sombras sin desenfoque, rejilla, esquinas en L */
   :root{
-    --bg:#2B140C; --surface:#3A1B10; --input:#2F160D; --text:#FCEFD2; --muted:#D8BE8E;
-    --line:#5A2D1B; --brown:#F2A65A; --on-brown:#2B140C; --peach:#EEC170; --on-peach:#2B140C;
-    --ring:#F58549; --low:#EEC170; --glow:rgba(245,133,73,.6);
-    --sans:'Rubik',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --teal:#0b2545; --navy:#134074; --mint:#7199bf; --lime:#709bcc; --pale:#98d3f8;
+    --edge:#0b2545; --deep:#0d2a4c; --line:#0d2a4c; --on-accent:#0d2a4c; --red:#FF6B7A;
+    --page-grid:#9ab0c11a;
+    --font:'Rubik','Noto Sans JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif;
     color-scheme:dark;
     box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
   }
   @media (prefers-color-scheme:light){
     :root:not([data-theme="dark"]){
-      --bg:#FCF3E0; --surface:#FFF9EC; --input:#FFFDF6; --text:#772F1A; --muted:#585123;
-      --line:#EBD3A6; --brown:#772F1A; --on-brown:#FFF4DC; --peach:#F2A65A; --on-peach:#3A1B10;
-      --ring:#F58549; --low:#772F1A; --glow:rgba(245,133,73,.55); color-scheme:light;
+      --teal:#c3def0; --navy:#eef6fc; --mint:#28598f; --lime:#134074; --pale:#0b2545;
+      --edge:#9cc0dd; --deep:#ffffff; --line:#0b2545; --on-accent:#f4faff; --red:#b81f35;
+      --page-grid:rgba(19,64,116,.07); color-scheme:light;
     }
   }
   :root[data-theme="light"]{
-    --bg:#FCF3E0; --surface:#FFF9EC; --input:#FFFDF6; --text:#772F1A; --muted:#585123;
-    --line:#EBD3A6; --brown:#772F1A; --on-brown:#FFF4DC; --peach:#F2A65A; --on-peach:#3A1B10;
-    --ring:#F58549; --low:#772F1A; --glow:rgba(245,133,73,.55); color-scheme:light;
+    --teal:#c3def0; --navy:#eef6fc; --mint:#28598f; --lime:#134074; --pale:#0b2545;
+    --edge:#9cc0dd; --deep:#ffffff; --line:#0b2545; --on-accent:#f4faff; --red:#b81f35;
+    --page-grid:rgba(19,64,116,.07); color-scheme:light;
   }
   html{scroll-padding-top:env(safe-area-inset-top,0px);}
-  *{box-sizing:border-box;}
+  *{box-sizing:border-box;border-radius:0!important;}
   body{
-    margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;
-    display:flex;align-items:center;justify-content:center;padding:14px;
+    margin:0;min-height:100vh;padding:16px;display:flex;align-items:center;justify-content:center;
+    background:var(--teal);color:var(--pale);font-family:var(--font);
+    background-image:linear-gradient(var(--page-grid) 1px,transparent 1px),linear-gradient(90deg,var(--page-grid) 1px,transparent 1px);
+    background-size:32px 32px;
   }
-  button{font-family:var(--sans);cursor:pointer;}
-  button:focus-visible,input:focus-visible{outline:3px solid var(--peach);outline-offset:2px;}
+  button{font-family:inherit;cursor:pointer;}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px;}
 
-  .panel{
-    position:relative;width:100%;max-width:380px;text-align:center;
-    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;
-    box-shadow:0 12px 44px -14px var(--glow);
+  .panel{position:relative;width:100%;max-width:400px;background:var(--navy);border:3px solid var(--line);padding:24px 22px 20px;}
+  .panel::before,.panel::after{content:'';position:absolute;width:16px;height:16px;border:3px solid var(--lime);pointer-events:none;}
+  .panel::before{top:8px;left:8px;border-right:0;border-bottom:0;}
+  .panel::after{bottom:8px;right:8px;border-left:0;border-top:0;}
+
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;
+    font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);font-weight:500;}
+  .theme-btn{
+    height:30px;padding:0 10px;background:transparent;color:var(--lime);border:2px solid var(--lime);
+    font-weight:800;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;
   }
-  .panel.done{animation:pulse 1s ease-in-out infinite;}
-  @keyframes pulse{50%{box-shadow:0 0 0 2px var(--peach),0 0 48px 4px var(--glow);}}
+  .theme-btn::before{content:'';width:10px;height:10px;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);}
+  .theme-btn:hover{background:var(--lime);color:var(--on-accent);}
+  .theme-btn:active{transform:translate(2px,2px);}
 
-  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
-  h1{font-size:28px;font-weight:700;margin:4px 0 16px;line-height:1.15;letter-spacing:-.01em;}
-  h1 em{font-style:normal;color:var(--ring);text-shadow:0 0 16px var(--glow);}
+  .brand{border-left:5px solid var(--lime);padding-left:12px;margin-bottom:20px;}
+  .brand h1{margin:0;font-size:1.35rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);line-height:1.15;}
+  .brand small{display:block;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mint);font-weight:500;margin-top:3px;}
 
-  .dial{position:relative;width:204px;height:204px;margin:0 auto 18px;}
-  .dial svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible;}
-  .dial circle{fill:none;stroke-width:9;}
-  .dial .bg{stroke:var(--line);}
-  .dial .fg{stroke:var(--ring);stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s;
-    filter:drop-shadow(0 0 6px var(--glow));}
-  .dial.run .fg{filter:drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 3px var(--ring));}
-  .dial .fg.low{stroke:var(--low);}
-  .time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:46px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em;transition:text-shadow .3s;}
-  .dial.run .time{text-shadow:0 0 22px var(--glow);}
-  .done .time{color:var(--ring);text-shadow:0 0 26px var(--glow);animation:blink .7s steps(2) infinite;}
-  @keyframes blink{50%{opacity:.3;}}
+  .display{
+    background:var(--mint);color:var(--on-accent);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);
+    padding:18px 12px;text-align:center;margin-bottom:16px;
+  }
+  .time{font-size:3.4rem;font-weight:900;line-height:1.1;letter-spacing:.04em;font-variant-numeric:tabular-nums;}
+  .done .display{background:var(--red);animation:blink .7s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.45;}}
 
-  .label{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
-  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+  .bar-outer{height:16px;background:var(--deep);border:2px solid var(--edge);padding:2px;}
+  .bar-fill{height:100%;width:100%;background:var(--lime);transition:width .25s linear;
+    -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 13px);
+    mask-image:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 13px);}
+  .bar-fill.low{background:var(--red);}
+  .status{text-align:center;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin:6px 0 20px;font-weight:500;}
+  .done .status{color:var(--red);font-weight:800;}
+
+  .col-title{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);font-weight:700;
+    border-bottom:2px solid var(--edge);padding-bottom:7px;margin-bottom:10px;}
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
   .chip{
-    font-size:14px;font-weight:600;padding:10px 6px;border-radius:12px;color:var(--text);
-    background:var(--input);border:2px solid var(--line);transition:border-color .15s,box-shadow .2s,transform .15s;
+    background:transparent;color:var(--pale);border:3px solid var(--edge);padding:10px 6px;font-weight:800;font-size:.8rem;
+    letter-spacing:.04em;text-align:left;transition:transform .1s steps(2);
   }
-  .chip:hover{border-color:var(--peach);box-shadow:0 0 14px -2px var(--glow);}
-  .chip.active{
-    border-color:var(--peach);color:var(--on-peach);
-    background:linear-gradient(180deg,color-mix(in srgb,var(--peach) 78%,#fff),var(--peach));
-    box-shadow:0 0 18px -2px var(--glow),inset 0 1px 0 rgba(255,255,255,.4);
-  }
-  .custom{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:18px;font-size:13px;color:var(--muted);}
-  .custom input{
-    width:60px;padding:8px;text-align:center;font:600 15px var(--sans);color:var(--text);
-    background:var(--input);border:2px solid var(--line);border-radius:10px;
-  }
-  .custom input:focus{border-color:var(--peach);box-shadow:0 0 14px -2px var(--glow);}
+  .chip::before{content:'';display:inline-block;width:10px;height:10px;border:2px solid currentColor;margin-right:8px;vertical-align:-1px;}
+  .chip:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--line);}
+  .chip.active{background:var(--mint);border-color:var(--mint);color:var(--on-accent);}
+  .chip.active::before{background:currentColor;}
 
-  .row{display:flex;gap:10px;align-items:center;}
+  .custom{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:20px;
+    font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);font-weight:600;}
+  .custom input{
+    width:62px;padding:8px;text-align:center;font:800 1rem var(--font);color:var(--pale);background:var(--deep);border:3px solid var(--edge);
+  }
+  .custom input:focus{border-color:var(--lime);}
+
+  .row{display:flex;gap:12px;align-items:center;}
   .btn{
-    position:relative;overflow:hidden;border:0;border-radius:12px;font:700 17px var(--sans);padding:13px 22px;flex:1;
-    background:linear-gradient(180deg,color-mix(in srgb,var(--brown) 80%,#fff),var(--brown));color:var(--on-brown);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px -2px var(--glow);
-    transition:transform .15s,box-shadow .2s,filter .2s;
+    background:var(--lime);color:var(--on-accent);border:3px solid var(--line);padding:13px 18px;font-weight:900;font-size:.8rem;
+    letter-spacing:.12em;text-transform:uppercase;box-shadow:5px 5px 0 var(--line);
   }
-  .btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);pointer-events:none;}
-  .btn:hover{transform:translateY(-1px);filter:brightness(1.08);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 22px 0 var(--glow);}
-  .btn:hover::after{animation:shine .8s ease;}
-  .btn:active{transform:translateY(1px);}
-  @keyframes shine{to{left:130%;}}
-  .ghost{
-    font-size:13px;font-weight:600;padding:10px 14px;border-radius:12px;background:transparent;color:var(--text);
-    border:2px solid var(--line);transition:border-color .15s,box-shadow .2s;
-  }
-  .ghost:hover{border-color:var(--peach);box-shadow:0 0 14px -2px var(--glow);}
-  .theme{position:absolute;top:14px;right:14px;padding:7px 9px;font-size:14px;line-height:1;}
-  .credit{margin:18px 0 0;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--muted);}
-  @media (prefers-reduced-motion:reduce){
-    *{animation:none !important;transition:none !important;}
-    .btn::after{display:none;}
-  }
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--line);}
+  .btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line);}
+  .btn.main{flex:1;}
+  .btn.alt{background:var(--pale);}
+  .sq{width:44px;height:44px;padding:0;font-size:1.05rem;background:var(--mint);}
+
+  .credit{margin:20px 0 0;text-align:center;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:600;}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;}}
 </style>
 </head>
 <body>
 <div class="panel" id="panel">
-  <button class="ghost theme" id="theme" aria-label="Toggle light/dark mode" title="Light / dark"></button>
-  <div class="eyebrow">Timer</div>
-  <h1>Reloj <em>Temporizador</em></h1>
-
-  <div class="dial" id="dial">
-    <svg viewBox="0 0 64 64">
-      <circle class="bg" cx="32" cy="32" r="27"/>
-      <circle class="fg" id="ring" cx="32" cy="32" r="27"/>
-    </svg>
-    <div class="time" id="time" role="timer" aria-live="off">05:00</div>
+  <div class="meta">
+    <span>// Módulo · Timer</span>
+    <button class="theme-btn" id="theme" aria-label="Toggle light/dark mode"></button>
   </div>
+  <div class="brand"><h1>Temporizador</h1><small>Timer</small></div>
 
-  <p class="label">Presets</p>
+  <div class="display"><div class="time" id="time" role="timer" aria-live="off">05:00</div></div>
+  <div class="bar-outer"><div class="bar-fill" id="fill"></div></div>
+  <div class="status" id="status">Ready</div>
+
+  <div class="col-title">Presets</div>
   <div class="presets" id="presets"></div>
 
   <div class="custom">
@@ -136,9 +133,9 @@
   </div>
 
   <div class="row">
-    <button class="btn" id="go">Start</button>
-    <button class="ghost" id="reset">Reset</button>
-    <button class="ghost" id="mute" title="Sound on/off" aria-label="Sound on/off">🔔</button>
+    <button class="btn main" id="go">▶ Start</button>
+    <button class="btn alt" id="reset">Reset</button>
+    <button class="btn sq" id="mute" title="Sound on/off" aria-label="Sound on/off">🔔</button>
   </div>
   <p class="credit">Diseñado por Luis Alejandro Cuevas</p>
 </div>
@@ -151,10 +148,8 @@ const PRESETS = [
 ];
 
 const $ = id => document.getElementById(id);
-const C = 2 * Math.PI * 27;
-const ring = $('ring'); ring.style.strokeDasharray = C;
 
-let total = 300, remaining = 300, endAt = 0, tick = null, running = false, muted = false;
+let total = 300, remaining = 300, endAt = 0, tick = null, running = false, muted = false, finished = false;
 let audioCtx = null, alarmTimer = null;
 
 function fmt(s){
@@ -167,10 +162,10 @@ function fmt(s){
 function render(){
   $('time').textContent = fmt(remaining);
   const frac = total ? Math.max(0, remaining)/total : 0;
-  ring.style.strokeDashoffset = C * (1 - frac);
-  ring.classList.toggle('low', frac <= 0.2 && running);
-  $('dial').classList.toggle('run', running);
-  $('go').textContent = running ? 'Pause' : (remaining < total && remaining > 0 ? 'Resume' : 'Start');
+  $('fill').style.width = (frac*100) + '%';
+  $('fill').classList.toggle('low', frac <= 0.2 && running);
+  $('go').textContent = running ? 'Ⅱ Pause' : (remaining < total && remaining > 0 ? '▶ Resume' : '▶ Start');
+  $('status').textContent = finished ? '!! Time’s up' : running ? 'Running' : (remaining < total ? 'Paused' : 'Ready');
 }
 
 function setTime(s, chipEl){
@@ -188,9 +183,9 @@ function ensureAudio(){
 }
 function beep(freq, t0, dur){
   const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = 'sine'; o.frequency.value = freq;
+  o.type = 'square'; o.frequency.value = freq;
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g).connect(audioCtx.destination);
   o.start(t0); o.stop(t0 + dur + 0.05);
@@ -201,14 +196,14 @@ function ringOnce(){
   [0, 0.28, 0.56].forEach(d => beep(988, t + d, 0.18));
 }
 function startAlarm(){
-  $('panel').classList.add('done');
+  finished = true; $('panel').classList.add('done');
   ensureAudio(); ringOnce();
   let n = 1;
   alarmTimer = setInterval(() => { ringOnce(); if(++n >= 5) clearInterval(alarmTimer); }, 1500);
 }
 function stopAlarm(){
   clearInterval(alarmTimer); alarmTimer = null;
-  $('panel').classList.remove('done');
+  finished = false; $('panel').classList.remove('done');
 }
 
 /* ---------- timer ---------- */
@@ -243,7 +238,7 @@ const root = document.documentElement;
 function isDark(){
   return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 }
-function paintTheme(){ $('theme').textContent = isDark() ? '☀️' : '🌙'; }
+function paintTheme(){ $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; }
 try{ const t = localStorage.getItem('timer-theme'); if(t) root.dataset.theme = t; }catch(e){}
 $('theme').onclick = () => {
   const t = isDark() ? 'light' : 'dark';
