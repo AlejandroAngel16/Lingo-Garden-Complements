@@ -6,14 +6,15 @@
 <meta name="claude:search" content="A spinning ASCII-art globe of planet Earth drawn with text characters in the browser. Continents are shaded green and oceans blue, with day and night lighting. It spins at a fixed speed, with welcome titles in four languages appearing and disappearing beneath it and fireworks bursting at the sides. Click to pause. Also known as a rotating ASCII globe.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f4f1ea;--fg:#1c1c1c;--land:#1f7a3a;--sea:#2a5db0;--night:#9a9a9a;--muted:#666;--title:#8a4b00;--f0:#d11a1a;--f1:#a87900;--f2:#c0189a;--f3:#0a86b0;--f4:#d9680f;--f5:#444;
+:root{--bg:#f4f1ea;--fg:#1c1c1c;--land:#1f7a3a;--sea:#2a5db0;--night:#9a9a9a;--muted:#666;--col:#0b9d83;--coln:#86bfb2;--title:#8a4b00;--f0:#d11a1a;--f1:#a87900;--f2:#c0189a;--f3:#0a86b0;--f4:#d9680f;--f5:#444;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05070d;--fg:#dfe6f0;--land:#4ade80;--sea:#3b82f6;--night:#3a4150;--muted:#8a93a3;--title:#ffe27a;--f0:#ff5c5c;--f1:#ffd84d;--f2:#ff6bd6;--f3:#4de1ff;--f4:#ff9a3c;--f5:#fff}}
-:root[data-theme="dark"]{--bg:#05070d;--fg:#dfe6f0;--land:#4ade80;--sea:#3b82f6;--night:#3a4150;--muted:#8a93a3;--title:#ffe27a;--f0:#ff5c5c;--f1:#ffd84d;--f2:#ff6bd6;--f3:#4de1ff;--f4:#ff9a3c;--f5:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#05070d;--fg:#dfe6f0;--land:#4ade80;--sea:#3b82f6;--night:#3a4150;--muted:#8a93a3;--col:#7fffd4;--coln:#2e6e60;--title:#ffe27a;--f0:#ff5c5c;--f1:#ffd84d;--f2:#ff6bd6;--f3:#4de1ff;--f4:#ff9a3c;--f5:#fff}}
+:root[data-theme="dark"]{--bg:#05070d;--fg:#dfe6f0;--land:#4ade80;--sea:#3b82f6;--night:#3a4150;--muted:#8a93a3;--col:#7fffd4;--coln:#2e6e60;--title:#ffe27a;--f0:#ff5c5c;--f1:#ffd84d;--f2:#ff6bd6;--f3:#4de1ff;--f4:#ff9a3c;--f5:#fff}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
 pre{margin:0;line-height:1;font-family:inherit;cursor:pointer;user-select:none;white-space:pre}
 .l{color:var(--land)}.s{color:var(--sea)}.n{color:var(--night)}
+.c{color:var(--col);font-weight:700}.cn{color:var(--coln)}
 .t{color:var(--title);font-weight:700}.f0{color:var(--f0)}.f1{color:var(--f1)}.f2{color:var(--f2)}.f3{color:var(--f3)}.f4{color:var(--f4)}.f5{color:var(--f5)}
 .bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--muted);padding:0 12px}
 label{display:flex;gap:6px;align-items:center}
@@ -51,6 +52,9 @@ function inPoly(x,y,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){va
 var MW=360,MH=180,mask=new Uint8Array(MW*MH);
 for(var r=0;r<MH;r++){var lat=89.5-r;for(var c=0;c<MW;c++){var lon=c-179.5,land=lat<-68;
  for(var k=0;!land&&k<P.length;k++)land=inPoly(lon,lat,P[k]);mask[r*MW+c]=land?1:0}}
+var COL=[[-77.4,8.7],[-76,9.3],[-75.5,10.8],[-74,11.2],[-72.5,12.4],[-71.3,12.4],[-72,11],[-72.8,9.5],[-72,7.5],[-70,7],[-67.5,6],[-67.5,2.5],[-67,1.5],[-69.5,1],[-70.2,-1.2],[-69.5,-4.2],[-70.2,-4],[-72,-2.5],[-73.5,-3.5],[-75.3,-0.2],[-77.2,0.4],[-78.8,1.4],[-78.6,2.5],[-77.5,4],[-77.2,6.5]];
+function inCol(lon,lat){lon=((lon+180)%360+360)%360-180;
+ return lon>-80&&lon<-66&&lat>-5&&lat<13&&inPoly(lon,lat,COL)}
 function isLand(lonDeg,latDeg){var c=Math.floor(((lonDeg+180)%360+360)%360),r=Math.floor(90-latDeg);
  r=Math.max(0,Math.min(MH-1,r));return mask[r*MW+c%MW]}
 
@@ -92,7 +96,7 @@ function frame(){
   var lon=Math.atan2(x,z2)*180/Math.PI+rot;
   var lit=Math.max(0,d),k=j*TW+i+OFF;
   if(isLand(lon,lat)){var idx=d<=0?0:Math.min(LAND.length-1,Math.floor(lit*LAND.length*0.95)+1);
-   ch[k]=LAND[idx];cl[k]=d>0?"l":"n"}
+   var co=inCol(lon,lat);ch[k]=LAND[idx];cl[k]=d>0?(co?"c":"l"):(co?"cn":"n")}
   else if(d>0){ch[k]=SEA[Math.min(SEA.length-1,Math.floor(lit*SEA.length))];cl[k]="s"}
  }
  // fireworks
