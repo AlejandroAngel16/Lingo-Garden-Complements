@@ -6,227 +6,267 @@
 <title>Conjugaison en Ruta — Conjugar en francés</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))}catch(e){}</script>
 <style>
 /* =====================================================================
-   1. DESIGN TOKENS — Warm Rustic palette (change colors here)
+   1. DESIGN TOKENS — same palette as "El puente del gato"
    ===================================================================== */
 :root{
-  --olive:#585123;      /* Olive Bark */
-  --honey:#eec170;      /* Honey Bronze */
-  --sandy:#f2a65a;      /* Sandy Brown */
-  --tangerine:#f58549;  /* Atomic Tangerine */
-  --brandy:#772f1a;     /* Brandy */
-  --bg:#2b2711;         /* darkened Olive Bark, page background */
-  --panel:#38331a;      /* panel background */
-  --ink:#fbefd6;        /* main text */
-  --glow:0 0 12px rgba(245,133,73,.6), 0 0 32px rgba(242,166,90,.3);
-  --hi:var(--honey);    /* highlight text + borders */
-  --soft:var(--sandy);  /* secondary text */
-  --pop:var(--tangerine);
-  --line:rgba(238,193,112,.45);
-  --line-soft:rgba(238,193,112,.25);
-  --inset:rgba(0,0,0,.2);
-  --bg-glow:var(--olive);
-  color-scheme:dark;
+  --edge:#0b2545; --deep:#0d2a4c; --line:#0d2a4c; --on-accent:#0d2a4c;
+  --navy:#134074; --teal:#0b2545; --mint:#7199bf; --lime:#709bcc; --pale:#98d3f8; --red:#FF6B7A;
+  --col-bg:rgba(11,34,51,.35); --grid:rgba(56,163,165,.15); --page-grid:#9ab0c11a;
   --font:'Rubik', system-ui, sans-serif;
 }
-
-/* Light theme — only the semantic colors change */
+/* Light mode: light and dark colors swap roles */
 :root[data-theme="light"]{
-  --bg:#fbf0d9; --panel:#fff8ea; --ink:#3a3318; --bg-glow:#f2d9a6;
-  --hi:var(--brandy); --soft:var(--olive); --pop:#b5461a;
-  --line:rgba(119,47,26,.45); --line-soft:rgba(119,47,26,.22); --inset:rgba(88,81,35,.08);
-  --glow:0 0 10px rgba(245,133,73,.55), 0 0 24px rgba(242,166,90,.3);
-  color-scheme:light;
+  --teal:#c3def0; --navy:#eef6fc; --mint:#28598f; --lime:#134074; --pale:#0b2545; --edge:#9cc0dd;
+  --deep:#ffffff; --line:#0b2545; --on-accent:#f4faff; --red:#b81f35;
+  --col-bg:rgba(19,64,116,.06); --grid:rgba(19,64,116,.12); --page-grid:rgba(19,64,116,.07);
 }
-.theme-btn{position:fixed; top:14px; right:14px; z-index:20; padding:8px 14px; font-size:13px; background:var(--panel)}
 
 /* =====================================================================
    2. BASE
    ===================================================================== */
-*{box-sizing:border-box}
+*{box-sizing:border-box; border-radius:0 !important}
 [hidden]{display:none !important}
+html,body{margin:0; padding:0}
 body{
-  margin:0; min-height:100vh; padding:28px 16px 48px;
-  font-family:var(--font); color:var(--ink);
-  background:radial-gradient(circle at 15% 0%, var(--bg-glow), transparent 55%), var(--bg);
-  display:flex; justify-content:center;
+  background:var(--teal); color:var(--pale); font-family:var(--font); min-height:100vh; padding-bottom:50px;
+  background-image:linear-gradient(var(--page-grid) 1px, transparent 1px), linear-gradient(90deg, var(--page-grid) 1px, transparent 1px);
+  background-size:32px 32px;
 }
-.app{width:100%; max-width:760px}
 button{font-family:inherit}
-:focus-visible{outline:2px solid var(--tangerine); outline-offset:2px}
-
-header{text-align:center; margin-bottom:22px; position:relative}
-h1{margin:0; font-weight:700; font-size:clamp(30px,6vw,46px); color:var(--hi); text-shadow:var(--glow)}
-h1 span{font-style:italic; font-weight:500; color:var(--pop)}
-header p{margin:8px auto 0; max-width:460px; color:var(--soft); font-size:15px}
-
-.panel{
-  background:var(--panel); border:1px solid var(--line-soft);
-  border-radius:18px; padding:24px; box-shadow:0 12px 30px rgba(0,0,0,.35);
-}
-h2{margin:0 0 10px; font-size:16px; font-weight:600; color:var(--hi)}
-.group-title{margin:14px 0 8px; font-size:14px; color:var(--soft); font-weight:500}
-.hint{font-size:13px; color:var(--soft); opacity:.85; margin:0 0 12px}
+:focus-visible{outline:2px solid var(--lime); outline-offset:2px}
 
 /* =====================================================================
-   3. SETUP SCREEN
+   3. TOP BAR (brand left · scoreboard + theme button right)
    ===================================================================== */
-.chips{display:flex; flex-wrap:wrap; gap:8px}
+.topbar{background:var(--navy); border-bottom:3px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:10px 26px}
+.brand{border-left:5px solid var(--lime); padding-left:12px}
+.brand h1{margin:0; font-size:1.15rem; font-weight:800; color:var(--lime); letter-spacing:.04em}
+.brand small{display:block; font-size:.55rem; letter-spacing:.2em; text-transform:uppercase; color:var(--mint); font-weight:500; margin-top:2px}
+.scoreboard{display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+.stat{display:flex; align-items:center; gap:9px}
+.stat-k{font-size:.5rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mint); font-weight:600}
+.stat-v{border-left:1px solid var(--mint); padding-left:9px; font-weight:800; font-size:1.1rem; color:var(--lime); min-width:3.4ch; font-variant-numeric:tabular-nums}
+.theme-btn{height:32px; padding:0 12px; background:transparent; color:var(--lime); border:2px solid var(--lime); font-weight:800; font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; display:inline-flex; align-items:center; gap:8px}
+.theme-btn::before{content:''; width:10px; height:10px; border:2px solid currentColor; background:linear-gradient(90deg, currentColor 50%, transparent 50%)}
+.theme-btn:hover{background:var(--lime); color:var(--on-accent)}
+
+/* =====================================================================
+   4. LAYOUT — panel + vertical strip
+   ===================================================================== */
+.shell{max-width:1180px; margin:34px auto 0; padding:0 18px; display:grid; grid-template-columns:1fr 54px}
+.panel{background:var(--navy); border:3px solid var(--line); padding:30px 34px; position:relative}
+.panel::before, .panel::after{content:''; position:absolute; width:16px; height:16px; border:3px solid var(--lime); pointer-events:none}
+.panel::before{top:8px; left:8px; border-right:0; border-bottom:0}
+.panel::after{bottom:8px; right:8px; border-left:0; border-top:0}
+.strip{background:var(--lime); color:var(--on-accent); border:3px solid var(--line); border-left:0; writing-mode:vertical-rl; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.72rem; letter-spacing:.28em; text-transform:uppercase; padding:18px 0; white-space:nowrap; overflow:hidden}
+.meta{display:flex; justify-content:space-between; gap:10px; font-size:.58rem; letter-spacing:.2em; text-transform:uppercase; color:var(--mint); font-weight:500; margin-bottom:10px}
+.title{margin:0; text-align:center; font-weight:900; font-size:clamp(1.7rem,4vw,2.7rem); letter-spacing:.06em; text-transform:uppercase; color:var(--lime)}
+.subtitle{text-align:center; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--mint); margin:6px 0 22px}
+.sec{margin-top:24px}
+.sec-title{margin:0 0 4px; border-left:6px solid var(--lime); padding-left:10px; font-size:.9rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--lime); display:flex; justify-content:space-between; align-items:center}
+.sec-sub{margin:0 0 14px 16px; font-size:.74rem; line-height:1.6; opacity:.9}
+.link-btn{background:none; border:0; color:var(--mint); font-size:.62rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; padding:0 0 0 12px}
+.link-btn:hover{color:var(--lime)}
+.back-btn{background:none; border:0; color:var(--mint); font-weight:600; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; padding:0; margin-bottom:12px}
+.back-btn:hover{color:var(--lime)}
+@media(max-width:900px){.shell{grid-template-columns:1fr} .strip{display:none} .panel{padding:24px 18px}}
+
+/* =====================================================================
+   5. SETUP SCREEN
+   ===================================================================== */
+.block{background:var(--mint); color:var(--on-accent); border:3px solid var(--line); padding:18px 20px; display:flex; gap:18px; align-items:flex-start}
+.block h3{margin:0 0 6px; font-size:.9rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase}
+.block p{margin:0; font-size:.8rem; line-height:1.65; font-weight:500}
+.token{flex:none; width:68px; height:68px; background:var(--lime); border:3px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:900}
+
+.filter-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:14px}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.filter-col{display:flex; flex-direction:column; gap:8px; background:var(--col-bg); border:2px solid var(--edge); padding:12px}
+.filter-col.wide{grid-column:span 2}
+.col-title{font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--mint); font-weight:700; border-bottom:2px solid var(--edge); padding-bottom:7px}
+.col-btns{flex:1; display:grid; grid-auto-rows:1fr; gap:8px}
+.wide .col-btns, .cols-2{grid-template-columns:1fr 1fr}
+.cols-4{grid-template-columns:repeat(4, 1fr)}
 .toggle{
-  font-size:14px; font-weight:500; padding:9px 16px; border-radius:999px; cursor:pointer;
-  color:var(--hi); background:transparent; border:1.5px solid var(--line);
-  transition:background .15s, box-shadow .15s;
+  background:transparent; color:var(--pale); border:3px solid var(--edge); padding:10px; font-size:.8rem; font-weight:800;
+  text-align:left; cursor:pointer; transition:transform .1s steps(2);
 }
-.toggle:hover{border-color:var(--hi)}
-.toggle[aria-pressed="true"]{background:var(--honey); color:var(--brandy); border-color:var(--hi); box-shadow:var(--glow)}
-.link-btn{background:none; border:none; color:var(--soft); font-size:13px; text-decoration:underline; cursor:pointer; padding:4px}
-
-.options{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:22px 0}
-.options label{display:block; font-size:14px; color:var(--soft); font-weight:500}
-.options input{
-  width:100%; margin-top:6px; padding:11px 12px; font:inherit; font-size:18px; font-weight:600;
-  color:var(--hi); background:var(--bg); border:1.5px solid var(--line); border-radius:10px;
-}
-.error{color:var(--pop); font-size:14px; min-height:20px; margin:0 0 10px}
-
-.btn{
-  font-size:17px; font-weight:600; padding:14px 22px; border:none; border-radius:12px; cursor:pointer;
-  color:var(--brandy); background:linear-gradient(135deg, var(--honey), var(--tangerine));
-  box-shadow:var(--glow); transition:transform .12s;
-}
-.btn:hover{transform:translateY(-2px)}
-.btn.wide{width:100%}
-.btn.ghost{background:transparent; color:var(--hi); border:1.5px solid var(--line); box-shadow:none}
-.btn:disabled{opacity:.5; cursor:default; transform:none}
+.toggle::before{content:''; display:inline-block; width:10px; height:10px; border:2px solid currentColor; margin-right:8px; vertical-align:-1px}
+.toggle:hover{transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--line)}
+.toggle[aria-pressed="true"]{background:var(--mint); border-color:var(--mint); color:var(--on-accent)}
+.toggle[aria-pressed="true"]::before{background:currentColor}
+.field{font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mint); font-weight:700}
+.field input{display:block; width:100%; margin-top:6px; padding:10px 12px; font:inherit; font-size:1.1rem; font-weight:800; color:var(--lime); background:var(--deep); border:3px solid var(--edge)}
+.error{color:var(--red); font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; min-height:1.2em; margin-top:10px}
+.error:not(:empty)::before{content:'!! '}
+.menu-actions{display:flex; justify-content:center; margin-top:26px}
+.btn{background:var(--lime); color:var(--on-accent); border:3px solid var(--line); padding:14px 26px; font-weight:900; font-size:.82rem; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; box-shadow:5px 5px 0 var(--line)}
+.btn:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--line)}
+.btn:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--line)}
+.btn.alt{background:var(--pale)}
 
 /* =====================================================================
-   4. GAME SCREEN
+   6. GAME SCREEN
    ===================================================================== */
-.topbar{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; color:var(--soft); margin-bottom:10px}
-.topbar b{color:var(--hi); font-size:18px}
-.timer{height:10px; background:var(--bg); border-radius:99px; overflow:hidden; margin-bottom:6px}
-.timer i{display:block; height:100%; width:100%; border-radius:99px; background:var(--tangerine); box-shadow:var(--glow); transition:width 1s linear}
-.timer.low i{background:var(--sandy)}
-.time-num{text-align:right; font-size:13px; color:var(--soft); margin-bottom:14px}
+.progress-label{text-align:center; color:var(--mint); font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; font-weight:600; margin:0 0 10px}
+.stones{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:18px}
+.stone{min-width:30px; height:30px; background:var(--deep); border:2px solid var(--lime); color:var(--lime); font-size:.56rem; font-weight:800; display:flex; align-items:center; justify-content:center}
+.stone.done{background:var(--mint); border-color:var(--mint); color:var(--on-accent)}
+.stone.current{animation:blink 1s steps(2) infinite}
+@keyframes blink{0%{box-shadow:0 0 0 3px var(--lime)} 50%{box-shadow:0 0 0 3px transparent}}
 
-.question{font-size:clamp(18px,3.6vw,23px); font-weight:500; margin:6px 0 4px; line-height:1.35}
-.question strong{color:var(--hi); text-shadow:var(--glow)}
-.question em{color:var(--soft); font-size:.8em}
-.example{margin:0 0 16px; font-size:13px; color:var(--soft); opacity:.85}
+.timer-wrap{max-width:560px; margin:0 auto 18px}
+.timer-bar{height:16px; background:var(--deep); border:2px solid var(--edge); padding:2px}
+.timer-fill{height:100%; width:100%; background:var(--lime); transition:width 1s linear; -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 13px); mask-image:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 13px)}
+.timer-bar.low .timer-fill{background:var(--red)}
+.timer-label{text-align:center; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--mint); margin-top:6px; font-weight:500}
 
-.rows{display:grid; gap:8px; margin-bottom:18px}
-.row{display:grid; grid-template-columns:110px 1fr auto; align-items:center; gap:10px}
-.pron{font-weight:600; color:var(--hi); font-size:15px}
-.slot{
-  min-height:46px; display:flex; align-items:center; padding:3px;
-  border:2px dashed var(--line); border-radius:11px; background:var(--inset);
-  transition:border-color .15s, box-shadow .15s;
-}
-.slot.over, .slot.target{border-color:var(--tangerine); box-shadow:var(--glow)}
-.slot.ok{border:2px solid var(--hi); box-shadow:var(--glow)}
-.slot.bad{border:2px solid var(--tangerine); background:rgba(119,47,26,.55)}
-.fix{font-size:14px; font-weight:600; color:var(--hi); white-space:nowrap}
+.verb-card{background:var(--mint); color:var(--on-accent); border:3px solid var(--line); padding:22px 24px; text-align:center; margin-bottom:18px; box-shadow:6px 6px 0 var(--line)}
+.verb-main{font-size:2.7rem; font-weight:900; line-height:1.2}
+.verb-meaning{margin-top:4px; font-weight:800; font-size:.85rem; letter-spacing:.12em; text-transform:uppercase; color:var(--navy)}
+.verb-question{margin-top:14px; display:inline-block; background:var(--deep); color:var(--lime); padding:9px 14px; font-weight:700; font-size:.74rem; letter-spacing:.04em}
+.verb-question::before{content:'> '}
+.hint-line{text-align:center; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mint); margin:0 0 14px}
 
-.bank{
-  display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding:14px; min-height:68px;
-  border:1.5px solid var(--line-soft); border-radius:14px; background:var(--inset);
-}
-.bank.over{border-color:var(--tangerine)}
-.chip{
-  font-size:16px; font-weight:600; padding:10px 15px; border:none; border-radius:10px; cursor:grab;
-  color:var(--brandy); background:var(--honey); box-shadow:0 0 10px rgba(238,193,112,.35);
-}
-.slot .chip{width:100%; text-align:left; box-shadow:none}
-.chip.selected{background:var(--sandy); box-shadow:var(--glow); transform:scale(1.04)}
+/* 2 columns × 3 rows: Je/Tu/Il on the left, Nous/Vous/Ils on the right */
+.rows{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3, auto); grid-auto-flow:column; gap:12px 22px; margin-bottom:18px}
+.cell{display:grid; grid-template-columns:100px 1fr; align-items:center; gap:4px 10px}
+.pron{font-weight:800; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--lime)}
+.slot{min-height:50px; display:flex; align-items:center; padding:3px; border:3px dashed var(--mint); background:var(--deep)}
+.slot.over, .slot.target{border-color:var(--lime); border-style:solid; box-shadow:4px 4px 0 var(--edge)}
+.slot.ok{background:var(--mint); border:3px solid var(--mint)}
+.slot.bad{background:var(--red); border:3px solid var(--red)}
+.slot.ok .chip, .slot.bad .chip{background:transparent; border-color:transparent; color:var(--on-accent)}
+.fix{grid-column:2; font-size:.66rem; font-weight:800; letter-spacing:.06em; color:var(--lime)}
+.fix:empty{display:none}
+
+.bank{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; padding:14px; min-height:84px; border:2px solid var(--edge); background:var(--col-bg)}
+.bank.over{border-color:var(--lime)}
+.chip{background:var(--deep); color:var(--pale); border:3px solid var(--edge); padding:12px 8px; font-weight:800; font-size:.95rem; cursor:grab; transition:transform .1s steps(2); word-break:break-word}
+.bank .chip:hover{border-color:var(--lime); transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--edge)}
+.slot .chip{width:100%; padding:8px 6px}
+.chip.selected{border-color:var(--lime); background:var(--lime); color:var(--on-accent)}
 .chip.dragging{opacity:.4}
 .locked .chip{cursor:default}
+.feedback{text-align:center; min-height:1.4em; font-weight:700; margin:16px 0 0; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--lime)}
+.actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:18px}
 
-.actions{display:flex; gap:10px; margin-top:18px}
-.actions .btn{flex:1}
-.feedback{margin:14px 0 0; font-weight:600; color:var(--hi); text-align:center; min-height:24px}
+@media(max-width:720px){
+  .rows{grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row}
+  .bank{grid-template-columns:repeat(2, 1fr)}
+  .filter-grid{grid-template-columns:repeat(2, 1fr)}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:480px){.verb-main{font-size:2rem} .filter-grid{grid-template-columns:1fr} .filter-col.wide{grid-column:auto}}
 
 /* =====================================================================
-   5. RESULT SCREEN + FOOTER
+   7. RESULT + FOOTER
    ===================================================================== */
-.result{text-align:center}
-.big-score{font-size:64px; font-weight:700; color:var(--hi); text-shadow:var(--glow); margin:6px 0}
-.result p{color:var(--soft); margin:4px 0}
-.result .actions{margin-top:22px}
-footer{text-align:center; margin-top:28px; font-size:13px; color:var(--soft); opacity:.8}
-
-@media (max-width:520px){
-  body{padding-top:64px}
-  .options{grid-template-columns:1fr}
-  .row{grid-template-columns:84px 1fr; row-gap:2px}
-  .fix{grid-column:2}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+.done-screen{text-align:center; padding:20px 0}
+.done-badge{display:inline-block; background:var(--lime); color:var(--on-accent); border:3px solid var(--line); box-shadow:6px 6px 0 var(--line); font-weight:900; font-size:2.4rem; letter-spacing:.1em; padding:12px 28px; margin-bottom:22px}
+.done-screen h2{margin:0 0 8px; font-weight:900; font-size:1.5rem; letter-spacing:.06em; text-transform:uppercase; color:var(--lime)}
+.done-screen p{font-size:.8rem; letter-spacing:.06em; margin:0 0 6px}
+footer.note{max-width:1180px; margin:26px auto 0; padding:0 18px; text-align:center; color:var(--mint); font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
 </style>
 </head>
 <body>
-<main class="app">
 
-  <header>
-    <button class="btn ghost theme-btn" id="themeBtn" type="button"></button>
-    <h1>Conjugaison <span>en Route</span></h1>
-    <p>Arrastra cada forma verbal a su pronombre. Elige los tiempos, el nivel y el cronómetro.</p>
-  </header>
+<div class="topbar">
+  <div class="brand"><h1>Défi de Conjugaison</h1><small>Conjugación francesa ・ A1–B2</small></div>
+  <div class="scoreboard">
+    <div class="stat"><span class="stat-k">Puntos</span><span class="stat-v" id="score">0000</span></div>
+    <div class="stat"><span class="stat-k">Racha</span><span class="stat-v" id="streak">000</span></div>
+    <div class="stat"><span class="stat-k">Precisión</span><span class="stat-v" id="accuracy">--%</span></div>
+    <button class="theme-btn" id="soundBtn" type="button"></button>
+    <button class="theme-btn" id="themeBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="shell">
+<main>
 
   <!-- SETUP -->
-  <section id="setup" class="panel">
-    <h2>1. Tiempos verbales</h2>
-    <p class="hint">Marca uno o varios. <button class="link-btn" id="allTenses">Todos</button><button class="link-btn" id="noTenses">Ninguno</button></p>
-    <div id="tenseGroups"></div>
-
-    <h2 style="margin-top:22px">2. Nivel de los verbos</h2>
-    <div id="levelChips" class="chips"></div>
-
-    <div class="options">
-      <label>Segundos por pregunta<input type="number" id="secInput" min="10" max="600" step="5"></label>
-      <label>Número de preguntas<input type="number" id="qInput" min="1" max="50"></label>
+  <div id="setup" class="panel">
+    <div class="meta"><span>// MÓDULO FR・01</span><span>CONJUGACIÓN ✕ A1–B2</span></div>
+    <h2 class="title">Défi de Conjugaison</h2>
+    <p class="subtitle">Arrastra cada forma verbal a su pronombre</p>
+    <div class="block">
+      <div class="token">FR</div>
+      <div>
+        <h3>¿Cómo se juega?</h3>
+        <p>Elige los tiempos, el nivel y el cronómetro. En cada pregunta verás un verbo y un tiempo: arrastra cada forma conjugada al espacio de su pronombre (o toca una forma y luego un espacio) y pulsa <b>Comprobar</b>.</p>
+      </div>
     </div>
 
-    <p class="error" id="setupError"></p>
-    <button class="btn wide" id="startBtn">Empezar a jugar</button>
-  </section>
+    <section class="sec">
+      <h3 class="sec-title"><span>Tiempos verbales</span><span><button class="link-btn" id="allTenses">Todos</button><button class="link-btn" id="noTenses">Ninguno</button></span></h3>
+      <p class="sec-sub">Marca uno o varios. Se mezclarán todos los que actives.</p>
+      <div class="filter-grid" id="tenseGroups"></div>
+    </section>
+
+    <section class="sec">
+      <h3 class="sec-title"><span>Nivel y cronómetro</span></h3>
+      <p class="sec-sub">Verbos de A1 a B2, tiempo por pregunta y número de preguntas.</p>
+      <div class="two-col">
+        <div class="filter-col"><div class="col-title">Nivel</div><div class="col-btns cols-4" id="levelChips"></div></div>
+        <div class="filter-col"><div class="col-title">Cronómetro</div>
+          <div class="col-btns cols-2">
+            <label class="field">Segundos por pregunta<input type="number" id="secInput" min="10" max="600" step="5"></label>
+            <label class="field">Número de preguntas<input type="number" id="qInput" min="1" max="50"></label>
+          </div>
+        </div>
+      </div>
+      <div class="error" id="setupError"></div>
+    </section>
+
+    <div class="menu-actions"><button class="btn" id="startBtn">▶ Empezar a jugar</button></div>
+  </div>
 
   <!-- GAME -->
-  <section id="game" class="panel" hidden>
-    <div class="topbar">
-      <span>Pregunta <b id="qNum">1</b> / <span id="qTotal">10</span></span>
-      <span>Puntos <b id="score">0</b></span>
-      <button class="btn ghost" id="quitBtn" style="padding:7px 14px;font-size:13px">Salir</button>
+  <div id="game" class="panel" hidden>
+    <button class="back-btn" id="quitBtn">&lt; Volver al menú</button>
+    <p class="progress-label">Pregunta <span id="qNum">1</span> / <span id="qTotal">10</span></p>
+    <div class="stones" id="stones"></div>
+    <div class="timer-wrap">
+      <div class="timer-bar" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="timer-label"><span id="timeNum">60</span> s</div>
     </div>
-    <div class="timer" id="timerBar"><i id="timerFill"></i></div>
-    <div class="time-num"><span id="timeNum">60</span> s</div>
-
-    <p class="question" id="question"></p>
-    <p class="example" id="example"></p>
-
+    <div class="verb-card">
+      <div class="verb-main" id="verbInf"></div>
+      <div class="verb-meaning" id="verbEs"></div>
+      <div class="verb-question" id="question"></div>
+    </div>
+    <p class="hint-line" id="example"></p>
     <div class="rows" id="rows"></div>
     <div class="bank" id="bank"></div>
-
-    <p class="feedback" id="feedback"></p>
+    <div class="feedback" id="feedback"></div>
     <div class="actions">
       <button class="btn" id="checkBtn">Comprobar</button>
       <button class="btn" id="nextBtn" hidden>Siguiente</button>
     </div>
-  </section>
+  </div>
 
   <!-- RESULT -->
-  <section id="result" class="panel result" hidden>
-    <h2>Fin de la partida</h2>
-    <div class="big-score" id="finalScore">0</div>
-    <p id="finalDetail"></p>
-    <div class="actions">
-      <button class="btn" id="againBtn">Jugar de nuevo</button>
+  <div id="result" class="panel" hidden>
+    <div class="done-screen">
+      <div class="done-badge">OK</div>
+      <h2>Fin de la partida</h2>
+      <p id="finalScore" style="font-size:2rem;font-weight:900;color:var(--lime)">0</p>
+      <p id="finalDetail"></p>
+      <div class="actions"><button class="btn" id="againBtn">Jugar de nuevo</button></div>
     </div>
-  </section>
+  </div>
 
-  <footer>Diseñado por Luis Alejandro Cuevas</footer>
 </main>
+<aside class="strip" aria-hidden="true">FRANÇAIS ・ A1–B2 ・ 2026</aside>
+</div>
+
+<footer class="note">Diseñado por: Luis Alejandro Cuevas - 2026</footer>
 
 <script>
 /* =====================================================================
@@ -252,16 +292,16 @@ const LEVELS = ["A1", "A2", "B1", "B2"];
    aux     = engine key of the auxiliary for compound tenses
    ===================================================================== */
 const TENSES = [
-  { id:"ind_pres", mood:"Indicatif",  label:"présent",          es:"presente simple",             simple:"pres" },
-  { id:"ind_fut",  mood:"Indicatif",  label:"futur",            es:"futuro simple",               simple:"fut"  },
-  { id:"ind_ps",   mood:"indicatif",  label:"Passé",     es:"pasado simple", simple:"ps" },
-  { id:"ind_imp",  mood:"indicatif",  label:"imparfait",        es:"pasado imperfecto",           simple:"imp"  },
-  { id:"ind_pc",   mood:"indicatif",  label:"Passé composé",     es:"presente perfecto (pasado compuesto)",        aux:"pres"    },
-  { id:"ind_pqp",  mood:"indicatif",  label:"Plus-que-parfait",  es:"pluscuamperfecto",     aux:"imp"     },
-  { id:"con_pres", mood:"conditionnel", label:"présent",          es:"condicional presente",            simple:"cond" },
-  { id:"con_pc",   mood:"conditionnel", label:"Passé composé",     es:"condicional perfecto",       aux:"cond"    },
-  { id:"sub_pres", mood:"subjonctif",  label:"présent",          es:"subjuntivo presente",             simple:"sub"  },
-  { id:"sub_pc",   mood:"subjonctif",  label:"Passé composé",     es:"subjuntivo perfecto",        aux:"sub"     },
+  { id:"ind_pres", mood:"Indicativo",  label:"Presente",          es:"indicativo presente",             simple:"pres" },
+  { id:"ind_fut",  mood:"Indicativo",  label:"Futuro",            es:"indicativo futuro",               simple:"fut"  },
+  { id:"ind_ps",   mood:"Indicativo",  label:"Pasado simple",     es:"indicativo pasado simple (passé simple)", simple:"ps" },
+  { id:"ind_imp",  mood:"Indicativo",  label:"Imperfecto",        es:"indicativo imperfecto",           simple:"imp"  },
+  { id:"ind_pc",   mood:"Indicativo",  label:"Passé composé",     es:"indicativo passé composé",        aux:"pres"    },
+  { id:"ind_pqp",  mood:"Indicativo",  label:"Plus-que-parfait",  es:"indicativo plus-que-parfait",     aux:"imp"     },
+  { id:"con_pres", mood:"Condicional", label:"Presente",          es:"condicional presente",            simple:"cond" },
+  { id:"con_pc",   mood:"Condicional", label:"Passé composé",     es:"condicional passé composé",       aux:"cond"    },
+  { id:"sub_pres", mood:"Subjuntivo",  label:"Presente",          es:"subjuntivo presente",             simple:"sub"  },
+  { id:"sub_pc",   mood:"Subjuntivo",  label:"Passé composé",     es:"subjuntivo passé composé",        aux:"sub"     },
 ];
 
 /* =====================================================================
@@ -397,7 +437,7 @@ const $ = id => document.getElementById(id);
 const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const pick = { tenses: new Set(["ind_pres"]), levels: new Set(["A1"]) };
-const game = { questions: [], index: 0, score: 0, rows: 0, seconds: 60, timeLeft: 0, timer: null, current: null, checked: false, selected: null, dragged: null };
+const game = { questions: [], index: 0, score: 0, rows: 0, streak: 0, answered: 0, seconds: 60, timeLeft: 0, timer: null, current: null, checked: false, selected: null, dragged: null };
 
 /* =====================================================================
    F. SETUP SCREEN
@@ -416,12 +456,11 @@ function makeToggle(label, set, id, parent){
 
 function buildSetup(){
   [...new Set(TENSES.map(t => t.mood))].forEach(mood => {
-    const title = document.createElement("div");
-    title.className = "group-title"; title.textContent = mood;
-    const chips = document.createElement("div");
-    chips.className = "chips";
-    TENSES.filter(t => t.mood === mood).forEach(t => makeToggle(t.label, pick.tenses, t.id, chips));
-    $("tenseGroups").append(title, chips);
+    const col = document.createElement("div");
+    col.className = "filter-col" + (mood === "Indicativo" ? " wide" : "");   // Indicativo spans 2 columns
+    col.innerHTML = `<div class="col-title">${mood}</div><div class="col-btns"></div>`;
+    TENSES.filter(t => t.mood === mood).forEach(t => makeToggle(t.label, pick.tenses, t.id, col.lastChild));
+    $("tenseGroups").appendChild(col);
   });
   LEVELS.forEach(l => makeToggle(l, pick.levels, l, $("levelChips")));
   $("secInput").value = SETTINGS.seconds;
@@ -448,9 +487,21 @@ function startGame(){
   $("setupError").textContent = "";
 
   const combos = shuffle(verbs.flatMap(v => tenses.map(t => ({ v, t }))));
-  Object.assign(game, { questions: combos.slice(0, total), index: 0, score: 0, rows: 0, seconds });
+  Object.assign(game, { questions: combos.slice(0, total), index: 0, score: 0, rows: 0, streak: 0, answered: 0, seconds });
   $("setup").hidden = true; $("result").hidden = true; $("game").hidden = false;
   showQuestion();
+}
+
+/* ---------- scoreboard + progress stones ---------- */
+function updateStats(){
+  $("score").textContent = String(game.score).padStart(4, "0");
+  $("streak").textContent = String(game.streak).padStart(3, "0");
+  const n = game.answered * 6;
+  $("accuracy").textContent = n ? Math.round(game.rows / n * 100) + "%" : "--%";
+}
+function renderStones(){
+  $("stones").innerHTML = game.questions.map((_, i) =>
+    `<div class="stone ${i < game.index ? "done" : i === game.index ? "current" : ""}">${String(i + 1).padStart(2, "0")}</div>`).join("");
 }
 
 function showQuestion(){
@@ -460,18 +511,20 @@ function showQuestion(){
 
   $("qNum").textContent = game.index + 1;
   $("qTotal").textContent = game.questions.length;
-  $("score").textContent = game.score;
-  $("question").innerHTML = `¿Cuál es el <strong>${t.es}</strong> de “<strong>${v.inf}</strong>” <em>(${v.es})</em>?`;
-  $("example").textContent = "Arrastra las respuestas a los espacios vacíos (o toca una respuesta y luego un espacio).";
+  $("verbInf").textContent = v.inf;
+  $("verbEs").textContent = v.es;
+  $("question").textContent = `¿Cuál es el ${t.es} de “${v.inf}”?`;
+  $("example").textContent = "Arrastra cada forma a su pronombre · o toca una forma y luego un espacio";
   $("feedback").textContent = "";
   $("checkBtn").hidden = false; $("nextBtn").hidden = true;
   $("game").classList.remove("locked");
+  renderStones(); updateStats();
 
   $("rows").innerHTML = "";
   PRONOUNS.forEach((pr, i) => {
-    const row = document.createElement("div"); row.className = "row";
-    row.innerHTML = `<span class="pron">${pr}</span><div class="slot" data-i="${i}" tabindex="0"></div><span class="fix"></span>`;
-    $("rows").appendChild(row);
+    const cell = document.createElement("div"); cell.className = "cell";
+    cell.innerHTML = `<span class="pron">${pr}</span><div class="slot" data-i="${i}" tabindex="0"></div><span class="fix"></span>`;
+    $("rows").appendChild(cell);
   });
   $("bank").innerHTML = "";
   shuffle(game.current.answers).forEach(text => $("bank").appendChild(makeChip(text)));
@@ -493,6 +546,7 @@ function placeChip(chip, slot){
   const old = slot.querySelector(".chip");
   if (old && old !== chip) $("bank").appendChild(old);   // swap out the previous answer
   slot.appendChild(chip);
+  playPlace();
   clearSelection();
 }
 function returnChip(chip){ if (!game.checked) { $("bank").appendChild(chip); clearSelection(); } }
@@ -559,20 +613,24 @@ function checkAnswers(timedOut = false){
   $("game").classList.add("locked");
 
   let right = 0;
+  const results = [];   // true/false per pronoun line, used for the sounds
   document.querySelectorAll(".slot").forEach(slot => {
     const i = +slot.dataset.i, chip = slot.querySelector(".chip");
     const ok = chip && chip.dataset.text === game.current.answers[i];
     slot.classList.add(ok ? "ok" : "bad");
+    results.push(!!ok);
     if (ok) right++; else slot.parentElement.querySelector(".fix").textContent = "✗ " + game.current.answers[i];
     if (ok) slot.parentElement.querySelector(".fix").textContent = "✓";
   });
 
   let gained = right * SETTINGS.pointsPerRow;
   if (right === 6) gained += SETTINGS.perfectBonus + Math.round(game.timeLeft / game.seconds * 10);
-  game.score += gained; game.rows += right;
-  $("score").textContent = game.score;
+  game.score += gained; game.rows += right; game.answered++;
+  game.streak = right === 6 ? game.streak + 1 : 0;
+  updateStats();
   $("feedback").textContent = (timedOut ? "¡Se acabó el tiempo! " : right === 6 ? "¡Perfecto! " : "") + `${right}/6 correctas · +${gained} puntos`;
 
+  playResults(results, timedOut);
   $("checkBtn").hidden = true; $("nextBtn").hidden = false;
   $("nextBtn").textContent = game.index + 1 < game.questions.length ? "Siguiente" : "Ver resultado";
 }
@@ -594,11 +652,61 @@ function backToSetup(){
 }
 
 /* =====================================================================
-   H. THEME (light / dark) — remembers the choice, defaults to the system setting
+   H. SOUND — generated with the Web Audio API (no audio files needed)
+   Edit the notes/volumes below to change how each sound feels.
+   ===================================================================== */
+let soundOn = true, audioCtx = null;
+function getAudio(){
+  if (!audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freqStart, freqEnd, duration, type, volume, delay = 0){
+  if (!soundOn) return;
+  const ctx = getAudio(); if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd, 1), t + duration);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(t); osc.stop(t + duration);
+}
+const playPlace = () => playTone(700, 500, 0.05, "square", 0.04);   // chip dropped in a slot
+
+// One sound per pronoun line, in order: rising chime if correct, low buzz if wrong.
+function playResults(results, timedOut){
+  const STEP = 0.12;
+  results.forEach((ok, i) => ok
+    ? playTone(500 + i * 60, 760 + i * 60, 0.14, "triangle", 0.16, i * STEP)
+    : playTone(220, 120, 0.22, "sawtooth", 0.1, i * STEP));
+  const end = results.length * STEP;
+  if (results.every(Boolean)){                                        // perfect: little fanfare
+    [784, 988, 1175].forEach((f, k) => playTone(f, f * 1.02, 0.22, "triangle", 0.16, end + k * 0.12));
+  } else if (timedOut){
+    playTone(180, 90, 0.5, "sawtooth", 0.12, end);
+  }
+}
+function setSound(on){
+  soundOn = on;
+  $("soundBtn").textContent = on ? "Sonido: sí" : "Sonido: no";
+  try { localStorage.setItem("sound", on ? "1" : "0"); } catch (e) {}
+}
+function initSound(){
+  let saved = null;
+  try { saved = localStorage.getItem("sound"); } catch (e) {}
+  setSound(saved !== "0");
+  $("soundBtn").onclick = () => { setSound(!soundOn); playPlace(); };
+}
+
+/* =====================================================================
+   I. THEME (light / dark) — remembers the choice, defaults to the system setting
    ===================================================================== */
 function applyTheme(theme){
   document.documentElement.dataset.theme = theme;
-  $("themeBtn").textContent = theme === "dark" ? "☀ Modo claro" : "☾ Modo oscuro";
+  $("themeBtn").textContent = theme === "dark" ? "Modo claro" : "Modo oscuro";
   try { localStorage.setItem("theme", theme); } catch (e) {}
 }
 function initTheme(){
@@ -610,7 +718,7 @@ function initTheme(){
 }
 
 /* =====================================================================
-   I. START
+   J. START
    ===================================================================== */
 $("startBtn").onclick = startGame;
 $("checkBtn").onclick = () => checkAnswers(false);
@@ -620,8 +728,10 @@ $("againBtn").onclick = backToSetup;
 $("allTenses").onclick = () => setAllTenses(true);
 $("noTenses").onclick = () => setAllTenses(false);
 initTheme();
+initSound();
 buildSetup();
 wireDropTargets();
 </script>
 </body>
 </html>
+
